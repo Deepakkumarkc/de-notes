@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Why Your Pandas Script Crawls (And Quietly Eats All Your RAM)</title></head><body><article>
+<h1>Why Your Pandas Script Crawls (And Quietly Eats All Your RAM)</h1>
+<p><em>Five practical fixes before you ever reach for Spark, Dask, or a bigger cloud instance.</em></p>
+<p>Every Python data engineer hits the same afternoon. A script that ran fine on a 5,000-row sample suddenly takes four minutes on a real export, your laptop fan sounds like a small aircraft, and a quarterly report drops half of February with zero errors in the logs.</p>
+<p>Before paying for a bigger cluster or rewriting everything in Spark, it usually pays to check five quiet Pandas habits that cause most of the pain.</p>
+<h2>1. The iterrows() trap (and the stamping press fix)</h2>
+<p>When you need to label rows conditionally, writing a for loop with iterrows() feels natural. Under the hood, Pandas constructs a brand-new Series object for every single row and evaluates your logic inside a Python loop.</p>
+<p>Think of it like inspecting and stamping 10,000 documents one by one by hand. Vectorized operations like df.loc[] act like an industrial press that stamps the matching values across the whole column at once. (Of course there is no literal press inside Python; Pandas just hands the work off to tight contiguous NumPy and C loops.)</p>
+<figure><img src="https://deepakkumarkc.github.io/de-notes/posts/de-002/diagrams/00_pandas_speed_vs_vectorized.png" alt="Fig 1 — Why iterrows() stalls while vectorized df.loc[] stays fast"/><figcaption>Fig 1 — Why iterrows() stalls while vectorized df.loc[] stays fast</figcaption></figure>
+<figure><img src="https://deepakkumarkc.github.io/de-notes/posts/de-002/diagrams/01_vectorized.png" alt="vectorized_update.py — Replace iterrows() with df.loc[]"/><figcaption>vectorized_update.py — Replace iterrows() with df.loc[]</figcaption></figure>
+<h2>2. Stop unpacking nested API JSON by hand</h2>
+<p>REST APIs love returning nested dictionaries inside lists. Writing three nested loops to flatten them is slow and fragile. One subtle trap from older tutorials and books: pandas.io.json.json_normalize was deprecated in Pandas 1.0 and removed in Pandas 2.x. In modern Pandas, use pd.json_normalize() directly, passing record_path for the nested array and meta for the parent keys you want carried along.</p>
+<figure><img src="https://deepakkumarkc.github.io/de-notes/posts/de-002/diagrams/02_json_and_dates.png" alt="normalize_and_dates.py — Modern pd.json_normalize() + strict dates"/><figcaption>normalize_and_dates.py — Modern pd.json_normalize() + strict dates</figcaption></figure>
+<h2>3. String dates quietly break your filters</h2>
+<p>When CSV or JSON dates land as plain strings (dtype object), Python compares them alphabetically. So &#x27;10/01/2026&#x27; evaluates as less than &#x27;2/01/2026&#x27; because &#x27;1&#x27; comes before &#x27;2&#x27;. No exception fires; your dashboard simply shows wrong rows.</p>
+<p>Always parse dates explicitly with pd.to_datetime() and a known format string. Pair errors=&#x27;coerce&#x27; with a quick NaT-rate assertion so one corrupt row never crashes the whole run while a real upstream format change wakes you up immediately.</p>
+<h2>4. Shrink DataFrame RAM by measuring deeply first</h2>
+<p>Default df.info() hides the true cost of Python strings unless you ask for deep memory inspection. Passing deep=True to memory_usage() reveals where your RAM is actually going.</p>
+<p>For low-cardinality text columns (country codes, order statuses, payment methods), converting to category replaces millions of repeated Python strings with compact integer codes. Skip category on high-cardinality columns like user_id, email, or UUID, where the extra lookup table adds overhead instead of helping. Numeric columns can often safely downcast to float32 or int32 once you verify precision requirements.</p>
+<figure><img src="https://deepakkumarkc.github.io/de-notes/posts/de-002/diagrams/03_memory_dtypes.png" alt="memory_optimization.py — Cut DataFrame RAM with deep inspection"/><figcaption>memory_optimization.py — Cut DataFrame RAM with deep inspection</figcaption></figure>
+<h2>5. Prefer pd.merge() with cardinality validation</h2>
+<p>Pandas offers both .join() and pd.merge(). While .join() works neatly when two frames already share a meaningful index, overlapping column names raise a ValueError unless you manually supply lsuffix and rsuffix.</p>
+<p>For everyday enrichment pipelines, pd.merge() with explicit join keys reads like SQL and prevents index gymnastics. Adding validate=&#x27;many_to_one&#x27; turns silent join explosions (caused by accidental duplicate keys in a dimension table) into an immediate, debuggable error.</p>
+<figure><img src="https://deepakkumarkc.github.io/de-notes/posts/de-002/diagrams/04_merge_clean.png" alt="safe_merge.py — Explicit join keys + duplicate-row guard"/><figcaption>safe_merge.py — Explicit join keys + duplicate-row guard</figcaption></figure>
+<h2>Wrap-up</h2>
+<p>Most &#x27;Pandas cannot scale&#x27; complaints are really one iterrows() loop, unparsed string dates, or repeated strings sitting as Python objects. Fix those basics first, measure memory with deep=True, and validate your merges. You will often get an order-of-magnitude speedup on the exact same machine before touching distributed tools.</p>
+</article></body></html>
