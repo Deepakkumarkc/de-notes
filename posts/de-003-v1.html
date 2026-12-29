@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>The Shift from ETL to ELT: Why Columnar Databases Changed Everything (And How Not to Go Bankrupt)</title></head><body><article>
+<h1>The Shift from ETL to ELT: Why Columnar Databases Changed Everything (And How Not to Go Bankrupt)</h1>
+<h2>The IKEA Parking Lot Problem</h2>
+<p>Why did the entire data engineering industry collectively decide to stop transforming data *before* loading it?</p>
+<p>For decades, we were stuck doing ETL—Extract, Transform, Load. That’s like being forced to assemble IKEA furniture in the store&#x27;s parking lot because your old house doesn&#x27;t have the tools or floor space to build it inside.</p>
+<p>But then, cloud columnar databases like Snowflake and Redshift hit the scene. Suddenly, you have a massive, hyper-efficient warehouse. You just toss the raw flat-packs in and assemble them inside whenever you want. That’s ELT.</p>
+<h2>Row-Based vs. Columnar Storage</h2>
+<p>Why the switch? Old row-based databases (like MySQL or Postgres) are optimized for OLTP (Online Transaction Processing). They store entire records together on disk. If you want to run a heavy analytical transformation, they choke because they have to read massive amounts of irrelevant data into memory.</p>
+<p>Columnar databases store data by column. If you run a query summing up revenue, the database only scans the revenue blocks on disk, completely ignoring the other 50 columns in the table.</p>
+<p>This drastically reduces I/O. Furthermore, because blocks contain the exact same data type, compression is highly optimal.</p>
+<p>Because of this architectural shift, data engineers can now just Extract and Load, empowering data analysts to Transform the data directly inside the warehouse using SQL.</p>
+<h2>The Production Twist: WORN Data Swamps &amp; Storage Temperatures</h2>
+<p>But here’s the gotcha: because ELT makes ingestion so frictionless, it encourages a dangerous anti-pattern known as the **WORN (Write Once, Read Never) Data Swamp**. Teams lazily dump petabytes of raw, unused data into the warehouse without a plan.</p>
+<p>Enter **Storage Temperatures**.</p>
+<p>You have to route data based on access frequency:</p>
+<p>*   **Hot:** Data queried daily or sub-second.</p>
+<p>*   **Lukewarm:** Data used for weekly or monthly reporting.</p>
+<p>*   **Cold:** Archival data kept purely for compliance or disaster recovery (cheap storage, expensive retrieval).</p>
+<p>If you dump petabytes of &#x27;Cold&#x27; WORN data into &#x27;Hot&#x27; storage, your cloud compute bill is going to look like a phone number.</p>
+<p>ELT gives you the compute power to transform in the warehouse, but managing your storage temperatures is what keeps you from going bankrupt while doing it.</p>
+<figure><img src="https://deepakkumarkc.github.io/de-notes/posts/de-003/diagrams/code_01.png" alt="Example 1"/><figcaption>Example 1</figcaption></figure>
+</article></body></html>
