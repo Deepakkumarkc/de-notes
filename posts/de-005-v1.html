@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Guilty Until Proven Innocent: How to Evaluate a New Source System</title></head><body><article>
+<h1>Guilty Until Proven Innocent: How to Evaluate a New Source System</h1>
+<p>The software team just handed you read credentials to their shiny new microservice database. You’re thrilled. You shouldn’t be. You’re about to step on a landmine.</p>
+<p>Connecting an ingestion pipeline without interrogating the application team is like signing a 12-month lease with a Craigslist roommate without asking if they own a drum set. You need to know exactly what you’re moving in with.</p>
+<p>In data engineering, assuming a source system is stable and predictable is the fastest way to get paged at 3 AM. Before you write a single SELECT statement or configure a connector, you need to ask three critical questions.</p>
+<h2>1. How is state persisted?</h2>
+<p>Are they doing in-place CRUD (Create, Read, Update, Delete) updates, or is it an insert-only append log?</p>
+<p>If it&#x27;s CRUD, historical state is constantly being overwritten. To capture changes accurately, you might need to implement Change Data Capture (CDC) reading directly from the database&#x27;s write-ahead log (like Postgres WAL). If it&#x27;s an insert-only log, your job is much easier: you can usually rely on a simple timestamp watermark to pull new records incrementally.</p>
+<h2>2. What is the event velocity?</h2>
+<p>Are we talking ten records an hour, or ten thousand a second?</p>
+<p>Batch ingestion works beautifully for the former. For the latter, you might need to rethink your architecture entirely. Pulling massive volumes of data via a scheduled query might cause severe resource contention on the source database. Which brings us to a cardinal sin of data engineering: **never crash the production app with an analytical query.** If velocity is high, you may need the app team to push events to a message queue (like Kafka) rather than you pulling from their operational database.</p>
+<h2>3. What are the schema evolution guarantees?</h2>
+<p>Are they using strict contracts, or can they just rename columns on a whim?</p>
+<p>Here is the classic production gotcha. The app team proudly announces they use a &quot;schemaless&quot; NoSQL database for &quot;maximum flexibility.&quot;</p>
+<p>Translation? **Schema-on-read.**</p>
+<p>&quot;Schemaless&quot; is a myth. The schema still exists; it&#x27;s just defined in the application code rather than the database engine. This means the app team can (and will) randomly add, rename, or drop fields. If your pipeline isn&#x27;t built to handle dynamic typing and schema drift, it will silently choke, poisoning downstream ML models and breaking executive dashboards.</p>
+<h2>The Takeaway</h2>
+<p>Treat new source systems as guilty until proven innocent. Don&#x27;t just take the credentials and start building. Sit down with the application engineers, understand their data model, and establish strict contracts. Your future self (and your sleep schedule) will thank you.</p>
+<figure><img src="https://deepakkumarkc.github.io/de-notes/posts/de-005/diagrams/code_01.png" alt="Example 1"/><figcaption>Example 1</figcaption></figure>
+<figure><img src="https://deepakkumarkc.github.io/de-notes/posts/de-005/diagrams/code_02.png" alt="Example 2"/><figcaption>Example 2</figcaption></figure>
+</article></body></html>
