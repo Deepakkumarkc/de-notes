@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><title>Happy New Year 2027: 5 Data Pipeline Habits Worth Leaving Behind in 2026</title></head><body><article>
+<h1>Happy New Year 2027: 5 Data Pipeline Habits Worth Leaving Behind in 2026</h1>
+<p><em>Skip the buzzword resolutions. Five quiet engineering habits that prevent 2 AM alerts all year.</em></p>
+<p>Every January, timelines fill up with big resolutions. Most data engineers quietly wish for something simpler: fewer 2 AM paging alerts, dashboards nobody argues over in Monday meetings, and fewer spreadsheets secretly named final_revenue_v4_REAL.xlsx.</p>
+<p>You do not need a brand-new warehouse or a trendy framework to make 2027 calmer. Retiring five everyday habits delivers far bigger results than adding another tool to your stack.</p>
+<figure><img src="https://deepakkumarkc.github.io/de-notes/posts/de-ny2027/diagrams/00_2026_vs_2027_habits.png" alt="Fig 1 - Five small pipeline resets for a calmer 2027"/><figcaption>Fig 1 - Five small pipeline resets for a calmer 2027</figcaption></figure>
+<h2>1. Leaving defensive casts without a NULL-rate alarm</h2>
+<p>Safe casts like TRY_CAST in SQL or errors=&#x27;coerce&#x27; in Pandas are great at preventing one weird row from crashing a nightly job. Their quiet side effect is dangerous: when an upstream release changes a timestamp format, an entire column can turn into NULL while your scheduler cheerfully shows green.</p>
+<p>In 2027, pair every safe cast with a one-line threshold test. One bad row never wakes anyone up, and a systemic upstream bug gets caught in minutes instead of three weeks later by Finance.</p>
+<figure><img src="https://deepakkumarkc.github.io/de-notes/posts/de-ny2027/diagrams/01_null_rate_check.png" alt="Fig 2 - Defensive SQL plus an automated NULL-rate alert"/><figcaption>Fig 2 - Defensive SQL plus an automated NULL-rate alert</figcaption></figure>
+<h2>2. Debugging broken KPIs from the raw logs forward</h2>
+<p>When a dashboard number looks wrong, staring at raw ingestion logs first wastes an hour chasing healthy layers. Walking the pipeline backwards is dramatically faster: start at Serving (filters or cache), check Transform (join fan-out or grain), then Ingestion (duplicate webhooks or lag), Storage (stale partitions), and finally Source.</p>
+<h2>3. Reaching for distributed clusters on a 20 GB problem</h2>
+<p>Distributed tools like Spark and Kafka are brilliant when you genuinely outgrow a single machine or need low-latency streaming. On modest batch workloads, they mostly add cloud bills, slow local tests, and extra operational surface area. Starting lean with Postgres, DuckDB, dbt, and vectorized Pandas keeps teams fast until real bottlenecks justify scaling out.</p>
+<figure><img src="https://deepakkumarkc.github.io/de-notes/posts/de-ny2027/diagrams/02_lean_checks.png" alt="Fig 3 - Lightweight Python checks before reaching for a cluster"/><figcaption>Fig 3 - Lightweight Python checks before reaching for a cluster</figcaption></figure>
+<h2>4. Skipping the four source-contract questions</h2>
+<p>Most painful backfills happen because nobody asked four boring questions before building ingestion: Do rows get hard-deleted or soft-deleted? What timezone are timestamps stored in? Is the primary key truly unique and immutable? And who notifies analytics before renaming a column?</p>
+<h2>5. Letting three dashboards own three definitions of revenue</h2>
+<p>Two reports can both be mathematically correct and still disagree by a month if one groups by order_month and the other groups by invoice_month. Defining the exact grain and calculation once in your transformation or semantic layer ends the guessing game for good.</p>
+<h2>Wishing you boringly reliable pipelines in 2027</h2>
+<p>Pick just one habit from this list to lock in this January. One solid guardrail beats ten shiny new tools every single time. Happy New Year 2027, and here is to calmer on-call weeks ahead.</p>
+</article></body></html>
